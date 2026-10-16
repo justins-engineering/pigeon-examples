@@ -100,8 +100,10 @@ drops it while the account is paused.
 Decode a chunk as ``docs/device-logs.md`` describes, against the
 ``log_dictionary.json`` of the build that was flashed
 (``build/nidd_init/zephyr/log_dictionary.json``). That file holds the claim
-key, a string the image carries: redact its value before sharing the file or
-uploading it with ``PUT /pigeons/:id/log-dictionary``. Decoding is keyed by
+key, a string the image carries. Before sharing the file or uploading it with
+``PUT /pigeons/:id/log-dictionary``, run
+``scripts/sanitize_log_dictionary.py`` on it, which writes
+``log_dictionary.sanitized.json`` with the key replaced. Decoding is keyed by
 address and is unaffected.
 
 Build and flash

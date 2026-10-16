@@ -17,6 +17,17 @@ Enabling log upload makes every build emit `log_dictionary.json` beside the appl
 under sysbuild. It is never flashed and never uploaded, and it does not carry over between builds.
 A chunk uploaded by one build decodes only with that build's dictionary.
 
+The generator copies the image's whole string pool, so the dictionary also holds the build's
+device token, claim key or PSK secret as plain text. Sanitize it before it leaves the build host:
+
+```sh
+python3 scripts/sanitize_log_dictionary.py build/<sample>/zephyr/log_dictionary.json
+```
+
+That reads the credentials from the build's own `.config`, never prints them, and writes
+`log_dictionary.sanitized.json` beside the input with each string holding one replaced. Decoding
+is keyed by address, so the sanitized file decodes exactly as the original.
+
 Nothing ties an uploaded chunk back to the dictionary that decodes it, and a mismatched pair
 decodes to plausible nonsense rather than erroring. Archive the dictionary alongside whatever image
 was flashed.
