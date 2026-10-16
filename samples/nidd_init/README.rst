@@ -147,10 +147,11 @@ on the same connection, then its confirmation and the release::
   <inf> pigeon: NIDD: requested radio release
 
 Each wake then prints ``Flushed 4 telemetry reading(s) in one batch`` after
-``NIDD: sent TELEMETRY``, followed by ``NIDD: sent LOG, <n> bytes`` when the
-log holds records, and ``NIDD: radio connected`` and ``NIDD: radio
-idle`` bracket every connection, which is how the console shows the radio
-budget being kept.
+``NIDD: sent TELEMETRY``, followed by ``NIDD: sent LOG, <n> bytes``: at the
+info level the library's own lines fill the log between wakes, so even a quiet
+device sends one every wake, a second uplink on the same connection.
+``NIDD: radio connected`` and ``NIDD: radio idle`` bracket every connection,
+which is how the console shows the radio budget being kept.
 
 Troubleshooting
 ---------------
