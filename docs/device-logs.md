@@ -1,7 +1,8 @@
 # Decoding uploaded device logs
 
-`CONFIG_PIGEON_LOG_UPLOAD` is on in `https_init`, `coap_dtls_init` and `mqtt_init`. NIDD carries
-no log upload, so `nidd_init` sends none. A background ring buffer captures the device's own log
+`CONFIG_PIGEON_LOG_UPLOAD` is on in `https_init`, `coap_dtls_init`, `mqtt_init` and `nidd_init`.
+On NIDD the records ride `LOG` frames after each wake's telemetry instead of a POST, and each frame
+becomes one chunk, decoded exactly as below. A background ring buffer captures the device's own log
 output through Zephyr's dictionary-based logging and sends it to the platform in batches,
 authenticated the same way as telemetry and shadow reports.
 

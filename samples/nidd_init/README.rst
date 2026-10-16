@@ -84,6 +84,26 @@ neither costs a radio access of its own.
 - eDRX is written off at every boot. A device in eDRX is paged only on its
   paging occasions, and a long cycle can leave the active time with none.
 
+Device logs
+-----------
+
+``CONFIG_PIGEON_LOG_UPLOAD`` is on. The library keeps the device's own log
+output as Zephyr dictionary records, whole, in a 2048-byte ring, and after each
+wake's ``TELEMETRY`` frame that sent it sends one ``LOG`` frame of them on the
+same connection (``CONFIG_PIGEON_NIDD_LOG_FRAMES_PER_WAKE``, 1 to 4), so logs
+cost no radio access of their own. A frame carries at most 1255 bytes of
+records, COBS-encoded so it holds no NUL; what the ring cannot hold between
+wakes is dropped and counted in a later ``dropped`` line. The platform stores
+each frame as one chunk of ``GET /pigeons/:id/logs``, bills nothing for it, and
+drops it while the account is paused.
+
+Decode a chunk as ``docs/device-logs.md`` describes, against the
+``log_dictionary.json`` of the build that was flashed
+(``build/nidd_init/zephyr/log_dictionary.json``). That file holds the claim
+key, a string the image carries: redact its value before sharing the file or
+uploading it with ``PUT /pigeons/:id/log-dictionary``. Decoding is keyed by
+address and is unaffected.
+
 Build and flash
 ---------------
 
@@ -127,7 +147,8 @@ on the same connection, then its confirmation and the release::
   <inf> pigeon: NIDD: requested radio release
 
 Each wake then prints ``Flushed 4 telemetry reading(s) in one batch`` after
-``NIDD: sent TELEMETRY``, and ``NIDD: radio connected`` and ``NIDD: radio
+``NIDD: sent TELEMETRY``, followed by ``NIDD: sent LOG, <n> bytes`` when the
+log holds records, and ``NIDD: radio connected`` and ``NIDD: radio
 idle`` bracket every connection, which is how the console shows the radio
 budget being kept.
 
