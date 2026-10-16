@@ -138,11 +138,14 @@ The reply to the device's next uplink carries it. The device then:
 - holds that wake's readings back while its window runs, by up to about 70
   seconds, or for the whole update with the window at 0: the readings and the
   update share the sample's one thread.
-- stops when the platform answers ``FOTA_NONE``, which it does when the target
-  changed; the new target restarts the update.
+- stops when the platform answers ``FOTA_NONE`` naming the image, which it
+  does when the target changed or it holds no such image; a newer shadow
+  restarts the update.
 - stops after three attempts at one target, a window that moves nothing
-  counting as one, until the shadow is written again (the dashboard's
-  "Re-push firmware").
+  anywhere in the update counting as one, until the shadow is written again
+  (the dashboard's "Re-push firmware").
+
+However it stops, the shadow stays unconverged until the new image runs.
 
 The new image reports convergence itself: the old one never reports a target
 naming firmware it is not running, so a shadow the bootloader refused stays

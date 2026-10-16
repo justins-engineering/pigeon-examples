@@ -72,10 +72,13 @@ static bool reboot_asked;
  * already queued would otherwise start another pass at once and spend a radio access on it. */
 static int32_t unconfirmed_version = -1;
 /* A firmware target not yet running, and the shadow version that named it, which the attempt
- * budget is keyed on. Kept in RAM: after a reboot the reply to HELLO names it again. */
+ * budget is keyed on. Kept in RAM: after a reboot the reply to HELLO names it again. While it is
+ * pending the shadow stays unconverged, however the fetching ended. */
 static struct pigeon_fota_info pending;
 static bool fota_pending;
 static int32_t pending_version;
+/* Not fetched again until a newer shadow is applied. */
+static bool fota_stopped;
 /* One update window a radio wake, so a wake stays one access. */
 static bool window_done;
 
@@ -116,6 +119,7 @@ static int apply(const struct pigeon_shadow_doc* doc) {
 
   /* An offered image is only applied once it runs, which a later boot reports for itself. */
   fota_pending = pigeon_fota_update_available(&target.firmware);
+  fota_stopped = false;
   if (fota_pending) {
     pending = target.firmware;
     pending_version = doc->target_version;
@@ -140,7 +144,7 @@ static int apply(const struct pigeon_shadow_doc* doc) {
 /* One update window. Must run on this thread, never the event callback's: the chunks arrive on
  * the library's receive thread. */
 static void fota_window(void) {
-  if (!fota_pending || window_done) {
+  if (!fota_pending || fota_stopped || window_done) {
     return;
   }
   window_done = true;
@@ -151,7 +155,7 @@ static void fota_window(void) {
         "the shadow is written anew",
         pending.version, pending_version
     );
-    fota_pending = false;
+    fota_stopped = true;
     return;
   }
 
@@ -165,9 +169,10 @@ static void fota_window(void) {
   } else if (err == -ETIME) {
     LOG_INF("FOTA: firmware %s continues at the next wake", pending.version);
   } else if (err == -ENOENT) {
-    /* The target changed; the next shadow names the new one. */
+    /* Usually the target changed and the next shadow names the new one; if it did not, the
+     * platform holds no such image and asking again cannot help. */
     LOG_WRN("FOTA: the platform no longer offers firmware %s", pending.version);
-    fota_pending = false;
+    fota_stopped = true;
   } else {
     LOG_WRN(
         "FOTA: firmware %s not staged: %d; trying again at the next wake", pending.version, err
