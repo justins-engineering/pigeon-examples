@@ -15,13 +15,17 @@ void shadow_event_cb(enum pigeon_event ev, const struct pigeon_shadow_doc* shado
 
 /** Applies target_config if the platform has moved past what this boot
  *  applied, and reports the applied version while the platform holds an older
- *  one; a report that went unconfirmed is sent again at the next wake.
+ *  one; a report that went unconfirmed is sent again at the next wake. A
+ *  target naming other firmware is not reported: its first update window runs
+ *  on the connection that brought it, and the image it stages reports for
+ *  itself once it boots.
  *  @return 0 whether or not an update was applied, negative when no shadow is
  *  available. */
 int shadow_sync(void);
 
 /** Takes a reading every quarter of the wake interval and sends the four as
- *  one batch at each wake, syncing the shadow on the same connection. Does not
+ *  one batch at each wake, syncing the shadow on the same connection; a wake
+ *  with a firmware update pending runs one update window first. Does not
  *  return under normal operation. */
 void shadow_loop(void);
 

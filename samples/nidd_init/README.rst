@@ -106,6 +106,54 @@ key, a string the image carries. Before sharing the file or uploading it with
 ``log_dictionary.sanitized.json`` with the key replaced. Decoding is keyed by
 address and is unaffected.
 
+Firmware updates
+----------------
+
+``CONFIG_PIGEON_FOTA`` is on, and the image comes down in NIDD frames: the
+device has no IP path, and Verizon refuses a downlink holding two adjacent NUL
+bytes, so the platform sends each 1280-byte chunk COBS-encoded in a
+``FOTA_CHUNK`` frame. Nothing is pushed. The device asks for a chunk with a
+``FOTA_REQ`` and the chunk comes back on that uplink's connection; with no
+chunk after 2.5 seconds it asks again, which also keeps the connection up, and
+a chunk is taken once whichever copy arrives first. Each chunk lands in
+MCUboot's secondary slot as it arrives and the offset is saved, so a reset or a
+lost connection resumes where the flash stopped. When the last chunk is in,
+the image's SHA-256 is checked against the shadow, MCUboot's signature check
+follows at the reboot, and the new image confirms itself once the platform has
+answered its ``HELLO``; until then MCUboot reverts it at the next reset.
+
+An update is offered the way the dashboard offers one to any pigeon: upload a
+signed image to the flock's firmware catalog and set it as the pigeon's
+firmware target, which writes a ``firmware`` object into ``target_config``.
+The reply to the device's next uplink carries it. The device then:
+
+- fetches for at most ``CONFIG_PIGEON_FOTA_WINDOW_SEC`` (60) seconds a wake,
+  plus the wait of the request under way, before that wake's readings, so the
+  readings ride the connection the requests kept up. At about 2.4 seconds a
+  chunk a window moves about 25 chunks; this image, about 410 KB, takes about
+  13 wakes, four to five hours at the 20-minute interval. Set the window to 0
+  for one session per update, about 15 minutes connected: whether Verizon
+  counts that as one of its four radio accesses an hour is not settled, so the
+  windowed mode is the default.
+- holds that wake's readings back while its window runs, by up to about 70
+  seconds, or for the whole update with the window at 0: the readings and the
+  update share the sample's one thread.
+- stops when the platform answers ``FOTA_NONE``, which it does when the target
+  changed; the new target restarts the update.
+- stops after three attempts at one target, a window that moves nothing
+  counting as one, until the shadow is written again (the dashboard's
+  "Re-push firmware").
+
+The new image reports convergence itself: the old one never reports a target
+naming firmware it is not running, so a shadow the bootloader refused stays
+unconverged. To stage a test, build the same sample twice with only
+``CONFIG_PIGEON_FOTA_CURRENT_VERSION`` changed, both with the board's own
+``PIGEON_BOOT_SIGNATURE_KEY_FILE``; flash the first and upload the second
+(``build/nidd_init/zephyr/zephyr.signed.bin``), whose version and SHA-256 the
+catalog records. A firmware upload cannot be deleted, so upload it once. The
+image carries the claim key like the one it replaces, so a token refresh after
+the build means rebuilding the image, or it boots unable to claim its pigeon.
+
 Build and flash
 ---------------
 
@@ -192,6 +240,11 @@ Troubleshooting
   ``CONFIG_LTE_PSM_REQ_RPTAU`` and ``CONFIG_LTE_PSM_REQ_RAT`` in ``prj.conf``.
 - ``NIDD: network did not grant PSM`` as the modem powers off or leaves the
   network: with no network there is no grant to report. Nothing was refused.
+- ``FOTA: attempt budget spent``: three attempts at one target failed or moved
+  nothing. Write the shadow again to allow three more.
+- The device comes back on the old image after ``FOTA: firmware <v> staged;
+  rebooting into it``: MCUboot refused the image, almost always because it was
+  signed with a key other than the one this board's bootloader holds.
 
 Next steps
 ----------
