@@ -128,7 +128,9 @@ firmware target, which writes a ``firmware`` object into ``target_config``.
 The reply to the device's next uplink carries it. The device then:
 
 - fetches for at most ``CONFIG_PIGEON_FOTA_WINDOW_SEC`` (60) seconds a wake,
-  plus the wait of the request under way, before that wake's readings, so the
+  plus the request under way (four sends 2.5 seconds apart with no reply,
+  plus any wait to open the connection for them; a retry backoff that would
+  end past the window is skipped), before that wake's readings, so the
   readings ride the connection the requests kept up. At about 2.4 seconds a
   chunk a window moves about 25 chunks; this image, about 410 KB, takes about
   13 wakes, four to five hours at the 20-minute interval. Set the window to 0
@@ -136,8 +138,9 @@ The reply to the device's next uplink carries it. The device then:
   counts that as one of its four radio accesses an hour is not settled, so the
   windowed mode is the default.
 - holds that wake's readings back while its window runs, by up to about 70
-  seconds, or for the whole update with the window at 0: the readings and the
-  update share the sample's one thread.
+  seconds, more only while a connection opens, or for the whole update with
+  the window at 0: the readings and the update share the sample's one
+  thread.
 - stops when the platform answers ``FOTA_NONE`` naming the image, which it
   does when the target changed or it holds no such image; a newer shadow
   restarts the update.
