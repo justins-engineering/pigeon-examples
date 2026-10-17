@@ -151,7 +151,9 @@ However it stops, the shadow stays unconverged until the new image runs.
 
 The new image reports convergence itself: the old one never reports a target
 naming firmware it is not running, so a shadow the bootloader refused stays
-unconverged. To stage a test, build the same sample twice with only
+unconverged. A config change written during an update is applied at once and
+reported at the version the platform already holds, as is the running config
+the first time an update is pending in a boot. To stage a test, build the same sample twice with only
 ``CONFIG_PIGEON_FOTA_CURRENT_VERSION`` changed, both with the board's own
 ``PIGEON_BOOT_SIGNATURE_KEY_FILE``; flash the first and upload the second
 (``build/nidd_init/zephyr/zephyr.signed.bin``), whose version and SHA-256 the

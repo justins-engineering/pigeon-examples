@@ -214,14 +214,20 @@ int shadow_sync(void) {
     fota_window();
   }
 
-  /* Converged is what this device reports, so not while the target names other firmware. */
-  if (fota_pending || applied_version <= doc.current_version ||
+  /* Converged is what this device reports, so while the target names other firmware the applied
+   * config goes at the version the platform already holds. */
+  int32_t report_version = fota_pending ? doc.current_version : applied_version;
+
+  if ((!fota_pending && applied_version <= doc.current_version) ||
       applied_version == unconfirmed_version) {
     return 0;
   }
 
   /* Sized for the firmware object, whose sha256 alone is 64 characters. */
   char report[192];
+  /* The last report the platform confirmed this boot: an unconverged one is sent only when it
+   * would change what the platform shows, since each costs a billable frame. */
+  static char confirmed_report[sizeof(report)];
 
   err = json_obj_encode_buf(
       report_descr, ARRAY_SIZE(report_descr), &applied, report, sizeof(report)
@@ -230,18 +236,30 @@ int shadow_sync(void) {
     LOG_ERR("Shadow v%d report did not encode: %d", applied_version, err);
     return 0;
   }
-  err = pigeon_shadow_report(applied_version, report);
+  if (fota_pending && strcmp(report, confirmed_report) == 0) {
+    return 0;
+  }
+  err = pigeon_shadow_report(report_version, report);
 
   if (err == -ETIMEDOUT) {
     unconfirmed_version = applied_version;
-    LOG_WRN("Shadow v%d report unconfirmed: reporting again at the next wake", applied_version);
+    LOG_WRN("Shadow v%d report unconfirmed: reporting again at the next wake", report_version);
     return 0;
   }
   if (err) {
-    LOG_WRN("Shadow v%d report failed: %d", applied_version, err);
+    LOG_WRN("Shadow v%d report failed: %d", report_version, err);
     return 0;
   }
 
+  strcpy(confirmed_report, report);
+  if (fota_pending) {
+    LOG_INF(
+        "Reported shadow v%d, short of v%d until firmware %s runs", report_version,
+        applied_version, pending.version
+    );
+    /* A reboot command waits too: convergence is the only record that it ran. */
+    return 0;
+  }
   LOG_INF("Reported shadow v%d", applied_version);
 
   /* Only after the platform confirmed this version: the next boot then finds it converged and
