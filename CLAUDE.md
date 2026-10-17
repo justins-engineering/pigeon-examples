@@ -98,10 +98,11 @@ only.
   shell commands. Drives `nrf_modem` and `lte_lc` itself, so `SAMPLE_NETWORK` is off.
 - `nidd_init`: a pigeon over `CONFIG_PIGEON_CONNECTOR_NIDD`. `HELLO` at boot claims the pigeon,
   the reply's shadow is applied and reported, and four readings leave as one batch per wake of at
-  least 15 minutes, which keeps it inside the carrier's four radio accesses an hour. nRF9160
-  Feather only (Verizon does not serve NIDD to the nRF9151), which its `CMakeLists.txt` enforces.
-  Drives `lte_lc` itself, so `SAMPLE_NETWORK` is off; the claim key is
-  `CONFIG_PIGEON_NIDD_CLAIM_KEY` in `prj.local.conf`.
+  least 15 minutes, which keeps it inside the carrier's four radio accesses an hour. Its log rides
+  `LOG` frames after each wake's telemetry, and firmware updates come in `FOTA_REQ`/`FOTA_CHUNK`
+  frames, one window a wake. nRF9160 Feather only (Verizon does not serve NIDD to the nRF9151),
+  which its `CMakeLists.txt` enforces. Drives `lte_lc` itself, so `SAMPLE_NETWORK` is off; the
+  claim key is `CONFIG_PIGEON_NIDD_CLAIM_KEY` in `prj.local.conf`.
 
 ## Credentials
 
