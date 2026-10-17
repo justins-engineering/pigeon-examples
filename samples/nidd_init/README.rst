@@ -141,6 +141,8 @@ The reply to the device's next uplink carries it. The device then:
 - stops when the platform answers ``FOTA_NONE`` naming the image, which it
   does when the target changed or it holds no such image; a newer shadow
   restarts the update.
+- stops at once for a target this device cannot take: larger than its slot,
+  or with a malformed SHA-256.
 - stops after three attempts at one target, a window that moves nothing
   anywhere in the update counting as one, until the shadow is written again
   (the dashboard's "Re-push firmware").

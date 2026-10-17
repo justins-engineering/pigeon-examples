@@ -173,6 +173,15 @@ static void fota_window(void) {
      * platform holds no such image and asking again cannot help. */
     LOG_WRN("FOTA: the platform no longer offers firmware %s", pending.version);
     fota_stopped = true;
+  } else if (err == -EFBIG || err == -EINVAL) {
+    /* What pigeon_fota_apply() answers before any request for a target larger than the slot or
+     * malformed: every wake would refuse it again, into the log ring the LOG frames ship. */
+    LOG_ERR(
+        "FOTA: firmware %s cannot be applied on this device: %d; not trying again until the "
+        "shadow is written anew",
+        pending.version, err
+    );
+    fota_stopped = true;
   } else {
     LOG_WRN(
         "FOTA: firmware %s not staged: %d; trying again at the next wake", pending.version, err
