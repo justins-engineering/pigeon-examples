@@ -140,6 +140,9 @@ west build -p always -d build_<what> -b <board target> samples/<sample>
 - The ESP32-C6 needs `west blobs fetch hal_espressif` and `west packages pip --install` once.
 - Confirm a build by running it and checking it exits 0, never by reading the Kconfig and
   inferring.
+- `scripts/test/fota_stop/run.sh` is a plain `cc` host test of the FOTA stop lines in
+  `nidd_init`, `wifi_init` and `https_init`: each sample's `shadow.c` against the library's real
+  attempt budget, so a stop line that names the wrong way back fails it.
 
 ## Traps that have cost real time
 

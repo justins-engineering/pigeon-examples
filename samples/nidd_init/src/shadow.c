@@ -150,7 +150,7 @@ static void fota_window(void) {
   if (!pigeon_fota_attempt_allowed(&pending, pending_version)) {
     LOG_ERR(
         "FOTA: attempt budget spent for firmware %s at shadow v%d; not fetching it again until "
-        "the shadow is written anew",
+        "the shadow's target_config changes",
         pending.version, pending_version
     );
     fota_stopped = true;
@@ -176,7 +176,7 @@ static void fota_window(void) {
      * malformed: every wake would refuse it again, into the log ring the LOG frames ship. */
     LOG_ERR(
         "FOTA: firmware %s cannot be applied on this device: %d; not trying again until the "
-        "shadow is written anew",
+        "shadow's target_config changes",
         pending.version, err
     );
     fota_stopped = true;
