@@ -89,8 +89,8 @@ Device logs
 
 ``CONFIG_PIGEON_LOG_UPLOAD`` is on. The library keeps the device's own log
 output as Zephyr dictionary records, whole, in a 2048-byte ring, and after each
-wake's ``TELEMETRY`` frame that sent it sends one ``LOG`` frame of them on the
-same connection (``CONFIG_PIGEON_NIDD_LOG_FRAMES_PER_WAKE``, 1 to 4), so logs
+``TELEMETRY`` frame that goes out sends one ``LOG`` frame of them on the same
+connection (``CONFIG_PIGEON_NIDD_LOG_FRAMES_PER_WAKE``, 1 to 4), so logs
 cost no radio access of their own. A frame carries at most 1255 bytes of
 records, COBS-encoded so it holds no NUL; what the ring cannot hold between
 wakes is dropped and counted in a later ``dropped`` line. The platform stores
@@ -134,7 +134,7 @@ The reply to the device's next uplink carries it. The device then:
   readings ride the connection the requests kept up. At about 2.4 seconds a
   chunk a window moves about 25 chunks; this image, about 410 KB, takes about
   13 wakes, four to five hours at the 20-minute interval. Set the window to 0
-  for one session per update, about 15 minutes connected: whether Verizon
+  for one session per update, about 13 minutes connected: whether Verizon
   counts that as one of its four radio accesses an hour is not settled, so the
   windowed mode is the default.
 - holds that wake's readings back while its window runs, by up to about 70
@@ -147,16 +147,16 @@ The reply to the device's next uplink carries it. The device then:
 - stops at once for a target this device cannot take: larger than its slot,
   or with a malformed SHA-256.
 - stops after three attempts at one target, a window that moves nothing
-  anywhere in the update counting as one, until the shadow is written again
+  anywhere in the update counting as one, until the shadow changes
   (the dashboard's "Re-push firmware").
 
-However it stops, the shadow stays unconverged until the new image runs.
-
 The new image reports convergence itself: the old one never reports a target
-naming firmware it is not running, so a shadow the bootloader refused stays
-unconverged. A config change written during an update is applied at once and
-reported at the version the platform already holds, as is the running config
-the first time an update is pending in a boot. To stage a test, build the same sample twice with only
+naming firmware it is not running, so the shadow stays unconverged however an
+update stops, the bootloader's refusal included. A config change written during
+an update is applied at once and reported at the version the platform already
+holds, as is the running config the first time an update is pending in a boot.
+
+To stage a test, build the same sample twice with only
 ``CONFIG_PIGEON_FOTA_CURRENT_VERSION`` changed, both with the board's own
 ``PIGEON_BOOT_SIGNATURE_KEY_FILE``; flash the first and upload the second
 (``build/nidd_init/zephyr/zephyr.signed.bin``), whose version and SHA-256 the
@@ -206,10 +206,11 @@ on the same connection, then its confirmation and the release::
   <inf> shadow: Reported shadow v<target>
   <inf> pigeon: NIDD: requested radio release
 
-Each wake then prints ``Flushed 4 telemetry reading(s) in one batch`` after
-``NIDD: sent TELEMETRY``, followed by ``NIDD: sent LOG, <n> bytes``: at the
-info level the library's own lines fill the log between wakes, so even a quiet
-device sends one every wake, a second uplink on the same connection.
+Each wake then prints ``NIDD: sent TELEMETRY``, then
+``NIDD: sent LOG, <n> bytes``, then
+``Flushed 4 telemetry reading(s) in one batch``: at the info level the
+library's own lines fill the log between wakes, so even a quiet device sends
+one every wake, a second uplink on the same connection.
 ``NIDD: radio connected`` and ``NIDD: radio idle`` bracket every connection,
 which is how the console shows the radio budget being kept.
 
@@ -251,7 +252,8 @@ Troubleshooting
 - ``NIDD: network did not grant PSM`` as the modem powers off or leaves the
   network: with no network there is no grant to report. Nothing was refused.
 - ``FOTA: attempt budget spent``: three attempts at one target failed or moved
-  nothing. Write the shadow again to allow three more.
+  nothing. Change the shadow (the dashboard's "Re-push firmware") to allow
+  three more.
 - The device comes back on the old image after ``FOTA: firmware <v> staged;
   rebooting into it``: MCUboot refused the image, almost always because it was
   signed with a key other than the one this board's bootloader holds.

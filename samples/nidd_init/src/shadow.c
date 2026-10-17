@@ -32,8 +32,7 @@ void shadow_event_cb(enum pigeon_event ev, const struct pigeon_shadow_doc* shado
   }
 }
 
-/* target_config is opaque JSON to the library; this application decides what its keys mean.
- * "firmware" decodes into the struct pigeon_fota_apply() takes. */
+/* target_config is opaque JSON to the library; this application decides what its keys mean. */
 struct app_config {
   int telemetry_interval;
   bool reboot;
@@ -52,8 +51,7 @@ static const struct json_obj_descr app_config_descr[] = {
     JSON_OBJ_DESCR_OBJECT(struct app_config, firmware, firmware_descr),
 };
 
-/* What a report carries: the applied interval and the firmware running, not the reboot
- * command. */
+/* reboot is a command, not state, so a report leaves it out. */
 static const struct json_obj_descr report_descr[] = {
     JSON_OBJ_DESCR_PRIM(struct app_config, telemetry_interval, JSON_TOK_NUMBER),
     JSON_OBJ_DESCR_OBJECT(struct app_config, firmware, firmware_descr),
@@ -210,7 +208,8 @@ int shadow_sync(void) {
     if (err) {
       return err;
     }
-    /* The connection that brought the target is up, so its first window goes now. */
+    /* The connection that brought the target is up, so its first window goes now unless this
+     * wake already had one. */
     fota_window();
   }
 
