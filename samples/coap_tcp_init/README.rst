@@ -118,7 +118,7 @@ A first poll that fetches a shadow, applies it and reports back, here on
 native_sim against a shadow whose target sets ``log`` and a 15 second
 interval::
 
-  *** Booting Zephyr OS build v4.4.1 ***
+  *** Booting Zephyr OS build v4.5.0 ***
   <inf> pigeon: Initializing Pigeon tracking instance: pigeon-coap-tcp-sample
   <inf> pigeon: Transport mapped to low-overhead CoAP edge pipeline: coaps+tcp://<host>/device/pigeons/<pigeon-id>
   <inf> pigeon: Pigeon tracking instance ready: pigeon-coap-tcp-sample

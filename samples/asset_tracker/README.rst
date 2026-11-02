@@ -114,7 +114,7 @@ What you should see
 
 A first poll against the platform, here on native_sim::
 
-  *** Booting Zephyr OS build v4.4.1 ***
+  *** Booting Zephyr OS build v4.5.0 ***
   <wrn> main: Simulated position: every fix this build reports is fabricated and carries gps_fix_quality=2
   <inf> net_connect: Bringing network interface up
   <inf> net_connect: Network connected

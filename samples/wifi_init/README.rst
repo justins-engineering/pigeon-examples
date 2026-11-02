@@ -118,7 +118,7 @@ What you should see
 
 A first poll against the platform, here on an ESP32-C6::
 
-  *** Pigeon v4.4.1 ***
+  *** Pigeon v4.5.0 ***
   <inf> net_connect: Bringing WiFi interface up
   <inf> net_connect: Joining stored WiFi network (attempt 1)
   <inf> net_wifi_mgmt: Connection requested

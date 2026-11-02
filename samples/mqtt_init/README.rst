@@ -152,7 +152,7 @@ What you should see
 
 A first session, here on native_sim against a local broker::
 
-  *** Booting Zephyr OS build v4.4.1 ***
+  *** Booting Zephyr OS build v4.5.0 ***
   <inf> pigeon: Initializing Pigeon tracking instance: <pigeon-id>
   <inf> pigeon: Transport mapped to MQTT broker session: mqtts://<host>:8883
   <inf> pigeon: Pigeon tracking instance ready: <pigeon-id>

@@ -115,7 +115,7 @@ What you should see
 
 A first poll against the platform, here on native_sim::
 
-  *** Booting Zephyr OS build v4.4.1 ***
+  *** Booting Zephyr OS build v4.5.0 ***
   <inf> net_connect: Bringing network interface up
   <inf> net_connect: Connecting to the network
   <inf> net_connect: Network connected
