@@ -156,8 +156,10 @@ west build -p always -d build_<what> -b <board target> samples/<sample>
   assigns `192.0.2.1`, which nothing routes through.
 - **Both CoAP samples fill about 90% of the stock non-secure slot on a Feather.** Adding a
   subsystem there needs `https_init`'s partition-rebalance overlay.
-- **Espressif's MCUboot port is overwrite-only**, so a bad image on the C6 cannot be reverted to a
-  previous slot. See `docs/firmware-updates.md`.
+- **The C6's MCUboot is overwrite-only by our choice**, not the port's: Zephyr defaults it to swap
+  using offset, which pigeon's resumed download cannot hash, so `samples/Kconfig.sysbuild.signing`
+  pins overwrite-only and a bad image on the C6 cannot be reverted to a previous slot. See
+  `docs/firmware-updates.md`.
 
 ## Conventions
 
