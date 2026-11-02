@@ -34,6 +34,7 @@ log*.txt
 /modules/
 /bootloader/
 /zephyr/
+/doc/
 # No trailing slash: pigeon may be a symlink to a checkout elsewhere, and a
 # trailing-slash pattern only matches real directories, not symlinks.
 /pigeon
