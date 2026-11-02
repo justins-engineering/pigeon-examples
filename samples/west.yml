@@ -11,7 +11,7 @@ manifest:
   projects:
     - name: zephyr
       remote: zephyrproject-rtos
-      revision: v4.4.1
+      revision: v4.5.0
       import: true
 
   # The pigeon library is not a west project: ../pigeon is a checkout that
