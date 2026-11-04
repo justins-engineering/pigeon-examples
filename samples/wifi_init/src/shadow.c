@@ -179,7 +179,7 @@ int shadow_sync(void) {
   } else if (!pigeon_fota_attempt_allowed(&target.firmware, doc.target_version)) {
     LOG_ERR(
         "FOTA: attempt budget spent for firmware %s at shadow v%d; not downloading it again "
-        "until the shadow is written anew",
+        "until the shadow's target_config changes",
         target.firmware.version, doc.target_version
     );
     target.firmware = current_config.firmware;

@@ -59,7 +59,7 @@ What you should see
 The same log lines on every board, after that board's own boot output; this is
 native_sim::
 
-  *** Booting Zephyr OS build v4.4.1 ***
+  *** Booting Zephyr OS build v4.5.0 ***
   <inf> pigeon: Initializing Pigeon tracking instance: demo-pigeon-0003
   <inf> pigeon: Transport mapped to secure HTTPS edge pipeline:
   <inf> pigeon: Pigeon tracking instance ready: demo-pigeon-0003

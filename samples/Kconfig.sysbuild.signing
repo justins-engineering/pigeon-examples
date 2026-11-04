@@ -25,10 +25,16 @@ if BOOTLOADER_MCUBOOT
 config BOOT_SIGNATURE_KEY_FILE
 	default "$(PIGEON_BOOT_SIGNATURE_KEY_FILE)" if "$(PIGEON_BOOT_SIGNATURE_KEY_FILE)" != ""
 
-# esp32c6_devkitc defaults this choice to BOOT_SIGNATURE_TYPE_NONE, which leaves
-# MCUboot checking an image hash and no signature at all.
+# The samples sign with ECDSA P-256 keys, so the type is pinned rather than
+# left to whatever a board or Zephyr release defaults it to.
 choice BOOT_SIGNATURE_TYPE
 	default BOOT_SIGNATURE_TYPE_ECDSA_P256
+endchoice
+
+# Swap using offset stages an update one sector into the slot, past where a
+# resumed pigeon download re-hashes it from, so the C6 stays overwrite-only.
+choice MCUBOOT_MODE
+	default MCUBOOT_MODE_OVERWRITE_ONLY if BOARD_ESP32C6_DEVKITC
 endchoice
 
 endif

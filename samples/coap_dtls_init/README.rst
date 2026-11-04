@@ -121,7 +121,7 @@ What you should see
 
 A first poll against the platform, here on native_sim::
 
-  *** Booting Zephyr OS build v4.4.1 ***
+  *** Booting Zephyr OS build v4.5.0 ***
   <inf> pigeon: Initializing Pigeon tracking instance: pigeon-coap-dtls-sample
   <inf> pigeon: Transport mapped to low-overhead CoAP edge pipeline: coaps://<host>/device/pigeons/<pigeon-id>
   <inf> pigeon: Pigeon tracking instance ready: pigeon-coap-dtls-sample

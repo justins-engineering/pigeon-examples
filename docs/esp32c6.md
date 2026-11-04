@@ -67,6 +67,6 @@ a bootloader under it does not print it.
 
 ## Firmware updates
 
-Espressif's MCUboot port is overwrite-only, so a staged image replaces the running one and there is
-no previous slot to revert to. See [firmware-updates.md](firmware-updates.md) for what that changes
-and for the signing key every MCUboot build on this board verifies.
+The samples build MCUboot overwrite-only on this board, so a staged image replaces the running one
+and there is no previous slot to revert to. See [firmware-updates.md](firmware-updates.md) for why,
+what that changes, and the signing key every MCUboot build on this board verifies.

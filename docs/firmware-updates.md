@@ -2,9 +2,8 @@
 
 `https_init` carries the reference wiring on every board that boots through MCUboot, and
 `wifi_init` has an opt-in firmware-update build. `native_sim` has no bootloader and no second slot,
-so firmware updates are off there. `nidd_init` boots through MCUboot but leaves them off: over NIDD
-the image still comes by HTTPS, on an IP connection beside the Non-IP one, which needs a SIM plan
-with IP data to spare and the pigeon's device token. `pigeon`'s README describes that build.
+so firmware updates are off there. `nidd_init` takes them in `FOTA_REQ` and `FOTA_CHUNK` frames,
+one window a wake; its README describes that path.
 
 ## How an update runs
 
@@ -18,9 +17,9 @@ device reports and compares; a sample's `VERSION` file, where it has one, is wha
 into the image header. Nothing checks that the two agree, so a build whose reported version is
 stale chases a target it is already running until the attempt budget stops it.
 
-On a difference the device downloads the image in `CONFIG_PIGEON_FOTA_CHUNK_SIZE` Range requests,
-verifies the sha256 of the whole image, writes it into MCUboot's second slot, schedules a one-time
-test swap and reboots.
+On a difference the device downloads the image in `CONFIG_PIGEON_FOTA_CHUNK_SIZE` Range requests
+(`FOTA_REQ` frames on NIDD), verifies the sha256 of the whole image, writes it into MCUboot's second
+slot, schedules a one-time test swap and reboots.
 
 Upload the signed artifact, `zephyr.signed.bin`, never the bare `zephyr.bin`. An unsigned image
 downloads and verifies its sha256, is staged, and is then refused at the next boot.
@@ -44,7 +43,7 @@ running. What the platform does not learn is that the target was met, so the dev
 
 `CONFIG_PIGEON_FOTA_ATTEMPT_BUDGET` bounds how many times a device chases one target, so an image
 that boot-loops cannot re-download itself forever. The budget is keyed on the shadow's
-`target_version` rather than on the firmware version string, so writing the shadow anew reopens it
+`target_version` rather than on the firmware version string, so changing the shadow reopens it
 without republishing unchanged bytes under a new label. The dashboard's re-push firmware action
 does exactly that.
 
@@ -61,19 +60,23 @@ self-healing:
 4. If it never reaches one, whether from a crash, a boot loop or a network it cannot join, the
    next reset reverts to the previously confirmed image with no server involvement.
 
-Step 4 needs swap-with-revert, and Espressif's MCUboot port is overwrite-only
-(`CONFIG_BOOT_UPGRADE_ONLY=y` in `bootloader/mcuboot/boot/zephyr/socs/esp32c6_hpcore.conf`), so on
-the ESP32-C6 a staged image replaces the running one and no previous slot survives to revert to.
-Confirming still runs; what it cannot do is make a bad image recoverable without another update. An
-image signed with the wrong key is refused before any of this, by the bootloader, on both boards.
+Step 4 needs swap-with-revert, and on the ESP32-C6 the samples build MCUboot overwrite-only:
+`samples/Kconfig.sysbuild.signing` defaults sysbuild's `MCUBOOT_MODE` choice to
+`MCUBOOT_MODE_OVERWRITE_ONLY` on that board. Zephyr's own default there is swap using offset, which
+stages an update one sector into the second slot, while the library hashes a resumed download from
+the slot's first byte, so a resumed download would fail its digest. A staged image therefore
+replaces the running one and no previous slot survives to revert to. Confirming still runs; what
+it cannot do is make a bad image recoverable without another update. An image signed with the wrong
+key is refused before any of this, by the bootloader, on both boards.
 
 ## Signing key
 
 Every sample that builds MCUboot verifies an ECDSA P-256 signature before it boots an image, the
-ESP32-C6 included. That is not the board's own default: `esp32c6_devkitc`'s `Kconfig.sysbuild`
-defaults the choice to `BOOT_SIGNATURE_TYPE_NONE`, which leaves MCUboot checking an image hash and
-no signature, so a corrupted download is caught and a substituted one is not. Each sample's
-`Kconfig.sysbuild` assigns the type rather than relying on that default.
+ESP32-C6 included. That is assigned, not inherited: upstream Zephyr's sysbuild defaults the choice
+to RSA, and a board may default it to `BOOT_SIGNATURE_TYPE_NONE`, which leaves MCUboot checking an
+image hash and no signature, so a corrupted download is caught and a substituted one is not.
+`samples/Kconfig.sysbuild.signing`, which every sample's `Kconfig.sysbuild` sources, sets the type
+rather than relying on either default.
 
 A key is a build input, never a commit:
 

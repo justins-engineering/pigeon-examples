@@ -98,10 +98,11 @@ only.
   shell commands. Drives `nrf_modem` and `lte_lc` itself, so `SAMPLE_NETWORK` is off.
 - `nidd_init`: a pigeon over `CONFIG_PIGEON_CONNECTOR_NIDD`. `HELLO` at boot claims the pigeon,
   the reply's shadow is applied and reported, and four readings leave as one batch per wake of at
-  least 15 minutes, which keeps it inside the carrier's four radio accesses an hour. nRF9160
-  Feather only (Verizon does not serve NIDD to the nRF9151), which its `CMakeLists.txt` enforces.
-  Drives `lte_lc` itself, so `SAMPLE_NETWORK` is off; the claim key is
-  `CONFIG_PIGEON_NIDD_CLAIM_KEY` in `prj.local.conf`.
+  least 15 minutes, which keeps it inside the carrier's four radio accesses an hour. Its log rides
+  `LOG` frames after each wake's telemetry, and firmware updates come in `FOTA_REQ`/`FOTA_CHUNK`
+  frames, one window a wake. nRF9160 Feather only (Verizon does not serve NIDD to the nRF9151),
+  which its `CMakeLists.txt` enforces. Drives `lte_lc` itself, so `SAMPLE_NETWORK` is off; the
+  claim key is `CONFIG_PIGEON_NIDD_CLAIM_KEY` in `prj.local.conf`.
 
 ## Credentials
 
@@ -139,6 +140,9 @@ west build -p always -d build_<what> -b <board target> samples/<sample>
 - The ESP32-C6 needs `west blobs fetch hal_espressif` and `west packages pip --install` once.
 - Confirm a build by running it and checking it exits 0, never by reading the Kconfig and
   inferring.
+- `scripts/test/fota_stop/run.sh` is a plain `cc` host test of the FOTA stop lines in
+  `nidd_init`, `wifi_init` and `https_init`: each sample's `shadow.c` against the library's real
+  attempt budget, so a stop line that names the wrong way back fails it.
 
 ## Traps that have cost real time
 
@@ -152,8 +156,10 @@ west build -p always -d build_<what> -b <board target> samples/<sample>
   assigns `192.0.2.1`, which nothing routes through.
 - **Both CoAP samples fill about 90% of the stock non-secure slot on a Feather.** Adding a
   subsystem there needs `https_init`'s partition-rebalance overlay.
-- **Espressif's MCUboot port is overwrite-only**, so a bad image on the C6 cannot be reverted to a
-  previous slot. See `docs/firmware-updates.md`.
+- **The C6's MCUboot is overwrite-only by our choice**, not the port's: Zephyr defaults it to swap
+  using offset, which pigeon's resumed download cannot hash, so `samples/Kconfig.sysbuild.signing`
+  pins overwrite-only and a bad image on the C6 cannot be reverted to a previous slot. See
+  `docs/firmware-updates.md`.
 
 ## Conventions
 
